@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India QSR Market Map - Wow! Momo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0E0E0E;color:#E8E4DE;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;font-size:13px}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{background:#0A0A0A;border-right:1px solid #1E1E1E;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+.sb-brand{padding:28px 24px 22px;border-bottom:1px solid #1E1E1E}
+.sb-tag{font-size:9px;letter-spacing:3px;color:#C4391A;text-transform:uppercase;margin-bottom:10px}
+.sb-name{font-size:21px;font-weight:700;color:#fff;line-height:1.1;letter-spacing:-0.5px}
+.sb-name span{color:#C4391A}
+.sb-stats{padding:18px 24px;border-bottom:1px solid #1E1E1E;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sv{font-size:16px;font-weight:700;color:#fff;line-height:1}
+.sl{font-size:9px;color:#444;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.sb-nav{padding:14px 0;flex:1}
+.ni{display:block;padding:11px 24px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#555;cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:2px solid transparent;transition:all 0.15s}
+.ni:hover{color:#999;background:#111}
+.ni.active{color:#E8E4DE;border-left-color:#C4391A;background:#141414}
+.content{overflow-y:auto}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.ph{padding:14px 40px;border-bottom:1px solid #1E1E1E;background:#0E0E0E;position:sticky;top:0;z-index:10;display:flex;justify-content:flex-end}
+.ph-meta{font-size:10px;color:#444;letter-spacing:0.3px;text-align:right}
+
+/* TAXONOMY */
+.tax-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid #1E1E1E}
+.tc{border-right:1px solid #1E1E1E;display:flex;flex-direction:column}
+.tc:last-child{border-right:none}
+.tc-head{padding:16px 18px;border-bottom:2px solid #C4391A;background:#111;height:80px;display:flex;flex-direction:column;justify-content:space-between}
+.tc-num{font-size:9px;letter-spacing:3px;color:#C4391A;margin-bottom:4px}
+.tc-title{font-size:13px;font-weight:600;color:#fff;line-height:1.2}
+.tc-count{font-size:9px;color:#444;margin-top:4px}
+.tr{border-bottom:1px solid #1E1E1E;cursor:pointer}
+.tr:last-child{border-bottom:none}
+.tr-head{padding:11px 18px;display:flex;align-items:center;justify-content:space-between;background:#0E0E0E;transition:background 0.12s}
+.tr-head:hover{background:#141414}
+.tr-name{font-size:11px;font-weight:500;color:#B8B4AE}
+.tr-icon{font-size:13px;color:#2E2E2E;transition:transform 0.2s;flex-shrink:0}
+.tr.open .tr-icon{transform:rotate(45deg);color:#C4391A}
+.tr-panel{display:none;background:#0A0A0A;border-top:1px solid #1E1E1E}
+.tr.open .tr-panel{display:block}
+.wc{border-left:3px solid #C4391A;background:#130800;padding:10px 14px}
+.wc-tag{font-size:9px;letter-spacing:2px;color:#C4391A;text-transform:uppercase;margin-bottom:3px}
+.wc-text{font-size:11px;color:#B8B4AE;line-height:1.6}
+.gc-inline{border-left:3px solid #C4820A;background:#120C00;padding:10px 14px}
+.gc-tag{font-size:9px;letter-spacing:2px;color:#C4820A;text-transform:uppercase;margin-bottom:3px}
+.gc-text{font-size:11px;color:#B8B4AE;line-height:1.6}
+.pc-inline{border-left:3px solid #3A7A8A;background:#060E10;padding:10px 14px}
+.pc-tag{font-size:9px;letter-spacing:2px;color:#3A7A8A;text-transform:uppercase;margin-bottom:3px}
+.pc-text{font-size:11px;color:#B8B4AE;line-height:1.6}
+.peers{padding:8px 14px 10px}
+.pe{font-size:10px;color:#555;padding:4px 0;border-bottom:1px solid #161616;line-height:1.5}
+.pe:last-child{border-bottom:none}
+
+/* GAP */
+.gpi{padding:28px 40px}
+.mx{border:1px solid #1E1E1E;margin-bottom:18px;overflow:hidden}
+.mx-head{display:grid;grid-template-columns:200px 1fr 1fr;background:#111;border-bottom:1px solid #1E1E1E}
+.mhc{padding:11px 16px;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.mhc.dim{color:#444}
+.mhc.g1{color:#C4820A;border-left:1px solid #1E1E1E}
+.mhc.g2{color:#4A7080;border-left:1px solid #1E1E1E}
+.mx-row{display:grid;grid-template-columns:200px 1fr 1fr;border-bottom:1px solid #1E1E1E}
+.mx-row:last-child{border-bottom:none}
+.mrd{padding:13px 16px;background:#0C0C0C;font-size:11px;color:#666;display:flex;align-items:center;border-right:1px solid #1E1E1E}
+.mrv{padding:12px 16px;display:flex;align-items:center;gap:10px;border-right:1px solid #1E1E1E}
+.mrv:last-child{border-right:none}
+.mb{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;white-space:nowrap;flex-shrink:0;border:1px solid}
+.mb.grn{background:#0A1A0A;color:#3A9A3A;border-color:#1A2E1A}
+.mb.red{background:#1A0A0A;color:#C4391A;border-color:#2E1A1A}
+.mb.amb{background:#1A1200;color:#C4820A;border-color:#2E2200}
+.mb.n1{background:none;border:none;font-size:20px;font-weight:700;color:#C4820A;padding:0}
+.mb.n2{background:none;border:none;font-size:20px;font-weight:700;color:#4A7080;padding:0}
+.mn{font-size:11px;color:#888;line-height:1.6}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1E1E1E;margin-bottom:22px}
+.vb{background:#0E0E0E;padding:20px 24px;border-top:2px solid #1E1E1E}
+.vb.v1{border-top-color:#C4820A}
+.vb.v2{border-top-color:#4A7080}
+.vt{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.vb.v1 .vt{color:#C4820A}
+.vb.v2 .vt{color:#4A7080}
+.vbody{font-size:11px;color:#888;line-height:1.8}
+.gc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#1E1E1E}
+.gcrd{background:#0E0E0E;padding:22px;position:relative;overflow:hidden;border-top:2px solid #1E1E1E}
+.gcrd.p1{border-top-color:#C4820A}
+.gcrd.p2{border-top-color:#4A7080}
+.gcrd.p3{border-top-color:#2A4050}
+.gcrd-bg{position:absolute;right:12px;top:0;font-size:80px;font-weight:700;color:rgba(255,255,255,0.02);line-height:1;pointer-events:none}
+.gcrd-tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.gcrd.p1 .gcrd-tag{color:#C4820A}
+.gcrd.p2 .gcrd-tag{color:#4A7080}
+.gcrd.p3 .gcrd-tag{color:#2A4050}
+.gcrd-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;line-height:1.2}
+.gcrd-stats{display:flex;gap:16px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #1E1E1E;flex-wrap:wrap}
+.gsv{font-size:16px;font-weight:700;line-height:1}
+.gcrd.p1 .gsv{color:#C4820A}
+.gcrd.p2 .gsv{color:#4A7080}
+.gcrd.p3 .gsv{color:#555}
+.gsl{font-size:9px;color:#333;letter-spacing:1px;margin-top:2px}
+.gcrd-desc{font-size:11px;color:#888;line-height:1.7;margin-bottom:12px}
+.gcrd-tgt{background:#111;border:1px solid #2A2A2A;padding:10px 12px}
+.gtt{font-size:9px;letter-spacing:2px;color:#666;text-transform:uppercase;margin-bottom:3px}
+.gtn{font-size:12px;font-weight:600;color:#fff}
+.gtd{font-size:10px;color:#888;margin-top:2px;line-height:1.5}
+
+/* CODING */
+.cw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#555;padding:10px 12px;text-align:left;border-bottom:2px solid #1E1E1E;background:#0C0C0C;white-space:nowrap;position:sticky;top:0}
+td{padding:8px 12px;border-bottom:1px solid #161616;vertical-align:middle;color:#888}
+tr:hover td{background:#111}
+tr.wr td{background:#120800}
+tr.wr td:first-child{border-left:2px solid #C4391A;padding-left:10px}
+.cn{font-weight:600;font-size:12px;color:#E8E4DE}
+.ct{font-size:9px;color:#666;margin-top:2px}
+.pill{display:inline-flex;align-items:center;font-size:9px;padding:3px 7px;border:1px solid;white-space:normal;line-height:1.4}
+.pill.y{background:#0A1A0A;color:#3A9A3A;border-color:#1A2A1A}
+.pill.n{background:#1A0A0A;color:#C4391A;border-color:#2A1212}
+.pill.p{background:#1A1200;color:#C4820A;border-color:#2A2000}
+
+/* HEATMAP */
+.hmw{padding:28px 40px}
+.hmg{display:grid;grid-template-columns:180px repeat(6,1fr);gap:1px;background:#1E1E1E;border:1px solid #1E1E1E;margin-bottom:14px}
+.hmc{background:#0E0E0E;padding:9px 12px;text-align:center;font-size:10px}
+.hmc.hdr{font-size:9px;letter-spacing:1px;text-align:left;color:#444;background:#0C0C0C;text-transform:uppercase}
+.hmc.rl{text-align:left;color:#888;font-size:10px;background:#0C0C0C}
+.hmc.wl{color:#C4391A;font-weight:600;background:#120800}
+.hy{color:#3A9A3A;font-size:13px;font-weight:700}
+.hn{color:#C4391A;font-size:13px;font-weight:700}
+.hp{color:#C4820A;font-size:13px;font-weight:700}
+.hml{display:flex;gap:20px;font-size:10px;color:#444}
+
+/* ACQ */
+.acq-intro{padding:28px 40px 24px;border-bottom:1px solid #1E1E1E;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#1E1E1E}
+.ai-block{background:#0E0E0E;padding:22px 24px}
+.ai-tag{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;color:#444}
+.ai-val{font-size:26px;font-weight:700;line-height:1;color:#fff;margin-bottom:3px}
+.ai-desc{font-size:11px;color:#555;line-height:1.6;margin-top:6px}
+.acq-criteria{padding:20px 40px 18px;border-bottom:1px solid #1E1E1E;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#1E1E1E}
+.crit-card{background:#0A0A0A;padding:16px 18px}
+.crit-n{font-size:18px;font-weight:700;color:#C4391A;margin-bottom:6px}
+.crit-head{font-size:11px;font-weight:600;color:#E8E4DE;margin-bottom:4px}
+.crit-body{font-size:10px;color:#555;line-height:1.6}
+.acq-gap{padding:26px 40px;border-bottom:1px solid #1E1E1E}
+.gap-label{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.gap-pill{font-size:9px;letter-spacing:2px;padding:4px 10px;border:1px solid;text-transform:uppercase}
+.gap-pill.g1{color:#C4820A;border-color:#C4820A;background:#1A1200}
+.gap-pill.g2{color:#3A7A8A;border-color:#3A7A8A;background:#0A1518}
+.gap-title{font-size:18px;font-weight:700;color:#fff}
+.gap-meta{font-size:11px;color:#555;margin-top:2px}
+.acq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#1E1E1E}
+.acq-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1E1E1E}
+.at-card{background:#0E0E0E;position:relative;overflow:hidden}
+.at-card.chosen{background:#0C0A00}
+.at-card.dropped{background:#0A0A0A;opacity:0.55}
+.at-verdict{position:absolute;top:0;right:0;padding:4px 10px;font-size:8px;letter-spacing:2px;font-weight:700;text-transform:uppercase}
+.at-card.chosen .at-verdict{background:#C4820A;color:#000}
+.at-card.dropped .at-verdict{background:#2A2A2A;color:#666}
+.at-head{padding:18px 20px 14px;border-bottom:1px solid #1E1E1E}
+.at-name{font-size:16px;font-weight:700;color:#fff;margin-bottom:2px;padding-right:70px}
+.at-card.dropped .at-name{color:#555}
+.at-sub{font-size:10px;color:#555}
+.at-stats{display:flex;gap:14px;padding:12px 20px;border-bottom:1px solid #1E1E1E;background:#0A0A0A;flex-wrap:wrap}
+.at-sv{font-size:13px;font-weight:700;line-height:1}
+.at-card.chosen .at-sv{color:#C4820A}
+.at-card.dropped .at-sv{color:#333}
+.at-sl{font-size:8px;color:#333;letter-spacing:1px;margin-top:2px}
+.at-body{padding:14px 20px}
+.at-row{padding:6px 0;border-bottom:1px solid #141414;display:flex;gap:8px}
+.at-row:last-child{border-bottom:none}
+.at-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#444;width:90px;flex-shrink:0;padding-top:1px}
+.at-val{font-size:11px;color:#888;line-height:1.5}
+.at-card.chosen .at-val{color:#B8B4AE}
+.at-why{padding:10px 20px 16px;border-top:1px solid #1E1E1E;background:#0D0B00}
+.at-card.dropped .at-why{background:#0A0A0A}
+.at-why-tag{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#C4820A;margin-bottom:4px}
+.at-card.dropped .at-why-tag{color:#444}
+.at-why-text{font-size:10.5px;color:#888;line-height:1.6}
+.at-card.dropped .at-why-text{color:#555}
+.acq-note{padding:16px 40px 28px;background:#0A0A0A;border-top:1px solid #1E1E1E}
+.an-text{font-size:11px;color:#666;line-height:1.7;max-width:800px}
+.an-text strong{color:#888;font-weight:600}
+.acq-sep{padding:10px 40px;background:#0A0A0A;display:flex;align-items:center;gap:12px}
+.sep-line{flex:1;height:1px;background:#1E1E1E}
+.sep-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#2A2A2A}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-tag">QSR Market Map · India 2025-26</div>
+    <div class="sb-name"><span>Wow!</span> Momo</div>
+  </div>
+  <div class="sb-stats">
+    <div><div class="sv">20</div><div class="sl">Universe</div></div>
+    <div><div class="sv">19</div><div class="sl">Peers</div></div>
+    <div><div class="sv">2</div><div class="sl">Gaps</div></div>
+    <div><div class="sv">3</div><div class="sl">Acq. targets</div></div>
+    <div><div class="sv" style="font-size:13px">Rs.640Cr</div><div class="sl">WM rev FY25</div></div>
+    <div><div class="sv">780+</div><div class="sl">Outlets FY26</div></div>
+  </div>
+  <nav class="sb-nav">
+    <button class="ni active" onclick="show('taxonomy',this)">01 &nbsp; Taxonomy</button>
+    <button class="ni" onclick="show('gaps',this)">02 &nbsp; Gap Analysis</button>
+    <button class="ni" onclick="show('coding',this)">03 &nbsp; Coding Sheet</button>
+    <button class="ni" onclick="show('heatmap',this)">04 &nbsp; Coverage Heatmap</button>
+    <button class="ni" onclick="show('acqtax',this)">05 &nbsp; Acquisition Targets</button>
+  </nav>
+</aside>
+
+<main class="content">
+
+<!-- TAXONOMY -->
+<div id="taxonomy" class="page active">
+  <div class="ph"><div class="ph-meta">Orange = Wow! position · Amber = gap · Teal = partial / in-progress</div></div>
+  <div class="tax-grid">
+    <div class="tc">
+      <div class="tc-head"><div class="tc-num">CAT 01</div><div class="tc-title">Food Proposition</div><div class="tc-count">3 dimensions</div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Cuisine Anchor</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Indo-Chinese is the brand identity. Wow! Momo, Wow! China, Wow! Chicken - different occasions, same flavour territory.</div></div>
+          <div class="peers"><div class="pe">Global chains (BK, KFC, Domino's) - Western fast food localised for India</div><div class="pe">Chinese Wok - direct Indo-Chinese competitor, 240+ stores, no FMCG, no owned channel</div><div class="pe">Saravana Bhavan - South Indian as core identity, 28 countries via diaspora</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Menu Innovation</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Format-extending, not unrelated additions. MoBurgs, Korean Momos, Gluten-Free Momos (with Ranveer Brar, FY26), Wow! Biryani in testing. Each new item stretches the momo platform further.</div></div>
+          <div class="peers"><div class="pe">BK - seasonal drops to stay culturally relevant</div><div class="pe">KFC - Biryani Bucket and rice bowls adapted for India</div><div class="pe">Chaayos - 80,000+ chai combinations; customisation is the product</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Dietary Positioning</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">No segment excluded. Veg, non-veg, gluten-free across all four brands. Format-driven, not dietary-restricted.</div></div>
+          <div class="peers"><div class="pe">Veg-first: Haldiram's, Bikanervala</div><div class="pe">Protein-first: BK, KFC</div><div class="pe">Cuisine-locked: Saravana Bhavan - South Indian veg only</div></div></div></div>
+    </div>
+
+    <div class="tc">
+      <div class="tc-head"><div class="tc-num">CAT 02</div><div class="tc-title">Store &amp; Format Model</div><div class="tc-count">3 dimensions</div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Physical Format</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Multi-format: dine-in, food court, express kiosk, cloud kitchen pods, Wow! Eats multi-brand stores. 780+ outlets across 75+ cities (Q1 FY26). Target: 100 cities, 1,000+ outlets by FY26 end. Revenue: Rs.470Cr FY24 - Rs.640Cr FY25 - Rs.850Cr target FY26.</div></div>
+          <div class="peers"><div class="pe">Drive-thru dominant: BK, KFC, McDonald's</div><div class="pe">Casual dining: Haldiram's, Saravana Bhavan - larger footprint, longer dwell time</div><div class="pe">Cloud kitchen only: Rebel Foods (now pivoting offline via EatSure food courts)</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Kitchen Architecture</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Hub-and-spoke. Central kitchen per city preps base product; finished at each outlet. Automated plant in Kolkata. Chilled vehicle distribution. Cloud kitchen pods handle delivery-only demand. Hybrid model balances experience and efficiency.</div></div>
+          <div class="peers"><div class="pe">Cloud kitchen only: Rebel Foods, FreshMenu, EatClub - Rebel now launching offline EatSure food courts</div><div class="pe">KFC - cloud kitchen zones in high-density delivery markets alongside physical stores</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Expansion Model</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Primarily COCO (company-owned, company-operated). Unusual at 780+ store scale. Higher quality control, higher capital intensity. Franchise now available: kiosk Rs.35-60L, food court Rs.30-40L - gradual shift to asset-lighter model pre-IPO.</div></div>
+          <div class="peers"><div class="pe">Pure franchise: Subway, McDonald's, BK, KFC</div><div class="pe">Transit kiosk: Jumboking - railway stations and highways</div></div></div></div>
+    </div>
+
+    <div class="tc">
+      <div class="tc-head"><div class="tc-num">CAT 03</div><div class="tc-title">Channel &amp; Delivery</div><div class="tc-count">3 dimensions</div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Ordering Channel</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo - Strength</div><div class="wc-text">Three direct channels: Wow! Eats app (Q1 FY26), WhatsApp via Gupshup (live Feb 2023, scaled through 2025), and Zomato/Swiggy. 55% of orders now via WhatsApp + in-store. 2.9M opted-in WhatsApp users. 40% repeat rate. Aggregator dependency materially reduced vs FY24.</div></div>
+          <div class="peers"><div class="pe">Own-app first: Domino's and Rebel Foods (EatSure) - 80% repeat on D2C app</div><div class="pe">WhatsApp leader: Wow! Momo is the benchmark QSR case study for WhatsApp commerce in India</div><div class="pe">Aggregator-only: Chinese Wok - zero owned customer data</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Delivery Model</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Two tracks: hot food via Zomato/Swiggy/own channels; frozen momos via Blinkit, Zepto, Swiggy Instamart. Separate supply chains for separate consumption occasions. UrbanPiper centralises menu sync across aggregators.</div></div>
+          <div class="peers"><div class="pe">Train delivery: Domino's via IRCTC - scaling to 130 stations end-2025</div><div class="pe">Own fleet: Domino's 30-minute guarantee with company riders</div><div class="pe">B2B vending: Chai Point - IoT machines in offices and airports</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">FMCG Extension</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo - Confirmed Strength</div><div class="wc-text">Frozen momos, cup noodles, ready-to-eat on Blinkit, Zepto, Swiggy Instamart and modern retail. HORECA (hotel/catering B2B) active. Mithun Appaiah as CEO-FMCG (2023). FMCG target: Rs.100Cr FY26. MENA FMCG distribution beginning via Source International FZCO (June 2025).</div></div>
+          <div class="peers"><div class="pe">Haldiram's - FMCG is the primary driver; $10B valuation, 4 PE investors, IPO pending</div><div class="pe">13 of 19 peers have zero packaged product business</div></div></div></div>
+    </div>
+
+    <div class="tc">
+      <div class="tc-head"><div class="tc-num">CAT 04</div><div class="tc-title">Customer Experience</div><div class="tc-count">3 dimensions</div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Loyalty &amp; CRM</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="pc-inline"><div class="pc-tag">Wow! Momo - Partial Gap</div><div class="pc-text">Wow! Club on app (5-20% cashback, tiered). WhatsApp CRM: segmentation, personalised offers, gamification - 40% repeat rate, 2.9M users. Gap: Zomato/Swiggy orders capture zero owned data. No POS-integrated in-store loyalty. 11 of 19 peers have fully channel-agnostic loyalty.</div></div>
+          <div class="peers"><div class="pe">Points-based: Domino's (600pts = free pizza), BK Crown Rewards, KFC Rewards Arcade (gamified, 2024)</div><div class="pe">AI-powered: Chaayos (facial recognition, 95% enrolment), Rebel Foods (ROS AI across 40+ brands)</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Personalisation</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="gc-inline"><div class="gc-tag">Wow! Momo - Gap</div><div class="gc-text">WhatsApp CRM does personalised segmentation via Gupshup. No AI personalisation on owned app yet. Zomato/Swiggy orders generate zero owned data - the biggest blind spot in the CRM stack.</div></div>
+          <div class="peers"><div class="pe">Chaayos - AI facial recognition remembers preference, auto check-in</div><div class="pe">Rebel Foods - ROS personalises across 40+ brands, 80% repeat on EatSure D2C</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">In-store Tech</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">POS upgraded. Nimish Chaudhary (ex-Jubilant FoodWorks) hired as CTO, August 2025. UrbanPiper live for order aggregation. No self-order kiosks deployed yet.</div></div>
+          <div class="peers"><div class="pe">Self-order kiosks: KFC, McDonald's, Haldiram's</div><div class="pe">KFC India - AI-powered kiosks rolling out (Byte Coach platform)</div></div></div></div>
+    </div>
+
+    <div class="tc">
+      <div class="tc-head"><div class="tc-num">CAT 05</div><div class="tc-title">Brand &amp; Growth</div><div class="tc-count">3 dimensions</div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Brand Architecture</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Four active brands: Wow! Momo (35% FY24 sales), Wow! Chicken (55%), Wow! China (8%), Wow! Kulfi (2%). Wow! Eats is the multi-brand physical and digital platform. Biryani testing as a fifth category FY26.</div></div>
+          <div class="peers"><div class="pe">Rebel Foods - 40+ brands, all cloud kitchen + now offline EatSure food courts</div><div class="pe">Single brand: Chaayos, FreshMenu, Theobroma (ChrysCapital, Rs.2,410Cr)</div><div class="pe">House of brands: Haldiram's ($10B, 4 PE investors 2025)</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Geographic Ambition</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="gc-inline"><div class="gc-tag">Wow! Momo - Gap (Narrowing)</div><div class="gc-text">780+ stores across 75+ Indian cities. Target: 100 cities, 1,000+ stores by FY26 end. Internationally: MENA FMCG distribution via Source International FZCO (June 2025). No physical stores abroad. IPO targeted FY28-29 at Rs.1,100-1,200Cr revenue.</div></div>
+          <div class="peers"><div class="pe">Global: BK (155 countries), KFC (150), McDonald's, Domino's</div><div class="pe">Rebel Foods - 9 countries. Burger Singh - 4 UK outlets + Dubai/Philippines/Indonesia/USA announced.</div></div></div></div>
+      <div class="tr"><div class="tr-head" onclick="tog(this)"><span class="tr-name">Revenue Diversification</span><span class="tr-icon">+</span></div>
+        <div class="tr-panel"><div class="wc"><div class="wc-tag">Wow! Momo</div><div class="wc-text">Three revenue lines: QSR restaurants + FMCG (frozen, cup noodles, RTE, sauces) + HORECA B2B. FY24: Rs.470Cr - FY25: Rs.640Cr - FY26 target: Rs.850Cr - IPO threshold: Rs.1,100-1,200Cr by FY28-29.</div></div>
+          <div class="peers"><div class="pe">Haldiram's - FMCG outweighs restaurants in revenue</div><div class="pe">Chai Point - consumer cafes + B2B office vending as separate lines</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAP ANALYSIS -->
+<div id="gaps" class="page">
+  <div class="ph"><div class="ph-meta">2 confirmed gaps · scored on 4 dimensions · prioritised for pre-IPO action</div></div>
+  <div class="gpi">
+    <div class="mx">
+      <div class="mx-head">
+        <div class="mhc dim">Dimension</div>
+        <div class="mhc g1">Gap 1 - Full Loyalty + CRM Stack</div>
+        <div class="mhc g2">Gap 2 - International Presence</div>
+      </div>
+      <div class="mx-row">
+        <div class="mrd">Current status</div>
+        <div class="mrv"><span class="mb amb">PARTIAL</span><span class="mn">Wow! Club on app + WhatsApp CRM (2.9M users, 40% repeat). Gap: Zomato/Swiggy orders = zero owned data. No POS-integrated in-store loyalty. KFC, BK, Rebel and 8 others now ahead.</span></div>
+        <div class="mrv"><span class="mb red">NASCENT</span><span class="mn">Source International FZCO appointed as MENA FMCG distributor (June 2025). Zero physical stores abroad. Burger Singh and Biryani by Kilo - previously behind Wow! - have moved. Window narrowing.</span></div>
+      </div>
+      <div class="mx-row">
+        <div class="mrd">Peers ahead</div>
+        <div class="mrv"><span class="mb n1">58%</span><span class="mn">11 of 19 peers run a fully-integrated, channel-agnostic loyalty program</span></div>
+        <div class="mrv"><span class="mb n2">58%</span><span class="mn">11 of 19 peers have some presence outside India - stores, retail, or both</span></div>
+      </div>
+      <div class="mx-row">
+        <div class="mrd">Remaining difficulty</div>
+        <div class="mrv"><span class="mb amb">MEDIUM</span><span class="mn">WhatsApp CRM exists. Gap is POS integration + AI personalisation layer. Both acquirable pre-IPO.</span></div>
+        <div class="mrv"><span class="mb red">HIGH</span><span class="mn">MENA FMCG just starting. Physical stores abroad need regulatory approvals, local partners, capital.</span></div>
+      </div>
+      <div class="mx-row">
+        <div class="mrd">Timeline to close</div>
+        <div class="mrv"><span class="mb grn">6-12 MONTHS</span><span class="mn">POS loyalty via Reelo is a single dev sprint. Xeno adds AI personalisation on top.</span></div>
+        <div class="mrv"><span class="mb red">2-4 YEARS</span><span class="mn">MENA retail shelf: 12-18 months. Ghost kitchens in Dubai: 2-3 years. Physical stores: 3-5 years.</span></div>
+      </div>
+    </div>
+    <div class="vs">
+      <div class="vb v1"><div class="vt">Gap 1 - Priority #1 · Partially Addressed · Needs Completion</div><div class="vbody">WhatsApp CRM is a genuine first-party asset - 2.9M users, 55% direct orders. But Zomato/Swiggy orders (a large share of revenue) still generate zero owned data. Completing the stack: Reelo for POS loyalty + Xeno for AI personalisation. Both acquirable pre-IPO at combined sub-Rs.100Cr cost. Owned customer data is a direct IPO data room asset.</div></div>
+      <div class="vb v2"><div class="vt">Gap 2 - Priority #2 · Earliest Stage</div><div class="vbody">Source International FZCO is a real first step. But Haldiram's now has $1.5B in fresh PE capital targeting international expansion. Rebel Foods is in 9 countries. Burger Singh has 4 UK outlets and announced Dubai, Philippines, Indonesia, USA entries. First move: MENA FMCG shelf via Swadhika's certifications and cold chain - achievable in 12-18 months. Physical store entry is a FY28-29 story.</div></div>
+    </div>
+    <div class="gc-row">
+      <div class="gcrd p1"><div class="gcrd-bg">1</div>
+        <div class="gcrd-tag">Priority - High - Act Now</div>
+        <div class="gcrd-title">Full Loyalty + AI CRM Stack</div>
+        <div class="gcrd-stats"><div><div class="gsv">58%</div><div class="gsl">Peer penetration</div></div><div><div class="gsv">Medium</div><div class="gsl">Difficulty</div></div><div><div class="gsv">6-12mo</div><div class="gsl">Timeline</div></div><div><div class="gsv">Rs.58Cr</div><div class="gsl">Reelo valuation</div></div></div>
+        <div class="gcrd-desc">WhatsApp CRM is live - 2.9M users, 40% repeat rate. The remaining gap: Zomato/Swiggy orders still capture zero owned data, and there's no POS-integrated in-store loyalty. 11 of 19 peers have solved all three channels. The fix is Reelo (POS loyalty) + Xeno (AI personalisation). Both acquirable pre-IPO.</div>
+        <div class="gcrd-tgt"><div class="gtt">Recommended acquisitions</div><div class="gtn">Reelo + Xeno</div><div class="gtd">Reelo: Rs.58.3Cr valuation · 17,000+ QSR clients incl. Jumboking and Bikanervala · Xeno: AI CRM · clients incl. Taco Bell India, Biryani by Kilo, Nando's India</div></div>
+      </div>
+      <div class="gcrd p2"><div class="gcrd-bg">2</div>
+        <div class="gcrd-tag">Priority - Medium - Accelerate</div>
+        <div class="gcrd-title">International Market Entry</div>
+        <div class="gcrd-stats"><div><div class="gsv">58%</div><div class="gsl">Peer penetration</div></div><div><div class="gsv">Nascent</div><div class="gsl">Current status</div></div><div><div class="gsv">2-4yr</div><div class="gsl">Full timeline</div></div><div><div class="gsv">High</div><div class="gsl">Revenue upside</div></div></div>
+        <div class="gcrd-desc">Source International FZCO started the MENA route. The problem: Haldiram's has $1.5B in PE capital explicitly for international. Rebel Foods is in 9 countries. Burger Singh - less-funded than Wow! - has 4 UK outlets and 5 more markets announced. Peers that were behind Wow! on this dimension have now moved. Swadhika Foods (IQF exporter, 26 countries, USFDA/BRC certified) is the fastest available infrastructure to accelerate MENA retail shelf entry before the gap becomes permanent.</div>
+        <div class="gcrd-tgt"><div class="gtt">Recommended acquisition</div><div class="gtn">Swadhika Foods</div><div class="gtd">IQF exporter to 26 countries · USFDA, BRC, APEDA, ISO, HACCP certified · Bootstrapped · sub-Rs.50Cr acquirable · Source International FZCO deepened as equity partnership for MENA distribution</div></div>
+      </div>
+      <div class="gcrd p3"><div class="gcrd-bg">3</div>
+        <div class="gcrd-tag">Gap 3 - Monitored - No Action</div>
+        <div class="gcrd-title">Cloud Kitchen Scaling</div>
+        <div class="gcrd-stats"><div><div class="gsv">37%</div><div class="gsl">Peer penetration</div></div><div><div class="gsv">Hybrid</div><div class="gsl">Wow! current model</div></div><div><div class="gsv">Below 50%</div><div class="gsl">Threshold</div></div></div>
+        <div class="gcrd-desc">Wow! already operates cloud kitchen pods. Rebel Foods - the largest cloud-only player - is now moving offline, investing Rs.200Cr in EatSure food courts. That validates Wow!'s hybrid model. Below the 50% peer threshold. No action recommended.</div>
+        <div class="gcrd-tgt"><div class="gtt">Status</div><div class="gtn">No acquisition</div><div class="gtd">Hybrid model appropriate. Rebel's offline pivot confirms it.</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;border:1px solid #2A2A2A;background:#0A0A0A">
+      <div style="padding:14px 20px;border-bottom:2px solid #8B0000;background:#0F0000;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#8B0000;margin-bottom:5px">Gap 4 - Identified · Examined · Deliberately Not Actioned</div>
+          <div style="font-size:18px;font-weight:700;color:#fff">Unit Economics &amp; Path to Profitability</div>
+        </div>
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;background:#1A0000;color:#8B0000;border:1px solid #3A0000;padding:5px 12px">No Acquisition Recommended</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;background:#1E1E1E;border-bottom:1px solid #1E1E1E">
+        <div style="background:#0E0E0E;padding:16px 18px"><div style="font-size:16px;font-weight:700;color:#8B0000">Rs.640Cr</div><div style="font-size:9px;color:#444;letter-spacing:1px;margin-top:2px">FY25 revenue</div></div>
+        <div style="background:#0E0E0E;padding:16px 18px"><div style="font-size:16px;font-weight:700;color:#8B0000">Rs.1,100-1,200Cr</div><div style="font-size:9px;color:#444;letter-spacing:1px;margin-top:2px">IPO revenue threshold FY28-29</div></div>
+        <div style="background:#0E0E0E;padding:16px 18px"><div style="font-size:16px;font-weight:700;color:#8B0000">780+ COCO</div><div style="font-size:9px;color:#444;letter-spacing:1px;margin-top:2px">Company-owned - capital-intensive</div></div>
+        <div style="background:#0E0E0E;padding:16px 18px"><div style="font-size:16px;font-weight:700;color:#8B0000">FY27-28</div><div style="font-size:9px;color:#444;letter-spacing:1px;margin-top:2px">When EBITDA margin becomes IPO-critical</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1E1E1E">
+        <div style="background:#0E0E0E;padding:18px 22px">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#8B0000;margin-bottom:8px">Why this gap is real</div>
+          <div style="font-size:11px;color:#888;line-height:1.8">Every credible Indian QSR IPO - Westlife, Jubilant, Devyani - was valued on EBITDA margins and per-store unit economics, not revenue alone. Wow!'s COCO-heavy model generates quality control but is significantly more capital-intensive per new store than franchise. At IPO, the data room question will be: "what is per-store EBITDA vs Westlife?" That's a structural question no acquisition can answer.</div>
+        </div>
+        <div style="background:#0E0E0E;padding:18px 22px">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#555;margin-bottom:8px">Why no acquisition recommended</div>
+          <div style="font-size:11px;color:#888;line-height:1.8">Profitability can't be acquired away. No target exists that improves per-store EBITDA - it must be earned operationally. Acquiring companies to fix a cost structure problem adds integration overhead and worsens the capital position pre-IPO. The path: franchise rollout (already begun - kiosk Rs.35-60L, food court Rs.30-40L) shifts the mix from COCO toward asset-lighter. Deliberate operational choice, not an oversight.</div>
+        </div>
+      </div>
+      <div style="padding:12px 20px;background:#080808;border-top:1px solid #1E1E1E">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#444;margin-bottom:4px">Benchmark</div>
+        <div style="font-size:11px;color:#555;line-height:1.7">Westlife (McDonald's W&S India): ~14-16% EBITDA. Jubilant (Domino's India): ~22-24% (partly from franchise fees). Devyani (KFC/Pizza Hut India): ~17%. Wow!'s path runs through outlet maturation + FMCG scaling to Rs.100Cr+ + HORECA growth - all in motion.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CODING SHEET -->
+<div id="coding" class="page">
+  <div class="ph"><div class="ph-meta">20 companies · primary sources · March 2026</div></div>
+  <div class="cw">
+    <table>
+      <thead><tr>
+        <th>Company</th><th>Food Categories &amp; Brands</th><th>Store Formats</th>
+        <th>Own App / Direct Channel</th><th>Loyalty Program</th>
+        <th>International</th><th>FMCG / Packaged</th>
+      </tr></thead>
+      <tbody>
+        <tr class="wr">
+          <td><div class="cn">Wow! Momo</div><div class="ct">ANCHOR · FY25 Rs.640Cr · FY26 target Rs.850Cr</div></td>
+          <td>Momos (steam/fried/pan-fried/chilli), MoBurgs, Thukpa, Korean &amp; Gluten-Free Momos (FY26), Biryani (testing). 4 brands: WM 35%, Chicken 55%, China 8%, Kulfi 2% of FY24 sales.</td>
+          <td>Dine-in, Takeaway, Food Court, Kiosk, Cloud Kitchen, Wow! Eats multi-brand. 780+ outlets, 75+ cities. Target: 100 cities, 1,000+ stores FY26.</td>
+          <td><span class="pill y">Wow! Eats app (Q1 FY26) + WhatsApp via Gupshup (Feb 2023). 55% orders via WhatsApp + in-store. 2.9M opted-in users. UrbanPiper for aggregator sync.</span></td>
+          <td><span class="pill p">Partial - Wow! Club on app (5-20% cashback, tiered). WhatsApp CRM: segmentation, personalised offers, gamification - 40% repeat rate. Gap: Zomato/Swiggy orders = zero owned data. No POS-integrated in-store loyalty.</span></td>
+          <td><span class="pill p">Nascent - No physical stores abroad. Source International FZCO as MENA distributor (June 2025). FMCG export to MENA beginning.</span></td>
+          <td><span class="pill y">Frozen momos, cup noodles, RTE on Blinkit/Zepto/Instamart + modern retail. HORECA B2B active. CEO-FMCG appointed 2023. Target Rs.100Cr FY26.</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Chaayos</div><div class="ct">chaayos.com · FY24 Rs.271Cr · 109 outlets</div></td>
+          <td>Chai (80,000+ combos), snacks, herbal teas, gifting</td>
+          <td>Dine-in, Takeaway, Food Court. 109 outlets (rationalised post-COVID from 200+)</td>
+          <td><span class="pill y">Chaayos app - AI-revamped 2024, facial recognition check-in, generative AI in POS</span></td>
+          <td><span class="pill y">LoyalTea - every 6th chai free. 95% enrolment. AI facial recognition for preference recall. 30% repeat uplift via WebEngage.</span></td>
+          <td><span class="pill n">India only</span></td>
+          <td><span class="pill y">Packaged chai and herbal teas in modern retail and quick commerce</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Burger King India</div><div class="ct">burgerkingindia.com</div></td>
+          <td>Burgers, wraps, fries, sides, beverages, desserts</td>
+          <td>Dine-in, Takeaway, Kiosk, Drive-thru</td>
+          <td><span class="pill y">BK India app - Crown Rewards earning and redemption</span></td>
+          <td><span class="pill y">Crown Rewards (Rs.1 = 1 Crown). In-app games and personalised offers between visits.</span></td>
+          <td><span class="pill y">155 countries. BK China acquired and held for sale (Feb 2025).</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Domino's India</div><div class="ct">dominos.co.in · Jubilant FoodWorks</div></td>
+          <td>Pizzas, garlic bread, pasta, wings, lava cake, desserts</td>
+          <td>Dine-in, Takeaway, Drive-thru, Train delivery (IRCTC - 130 stations by end-2025)</td>
+          <td><span class="pill y">Domino's app - primary ordering channel, cuts aggregator fees</span></td>
+          <td><span class="pill y">Cheesy Rewards (600 pts = free pizza). Capillary Technologies powered.</span></td>
+          <td><span class="pill y">80+ countries via Jubilant FoodWorks</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">KFC India</div><div class="ct">kfcindia.com · Sapphire Foods / Devyani</div></td>
+          <td>Fried chicken, burgers, rice bowls, rolls, sides, desserts</td>
+          <td>Dine-in, Takeaway, Drive-thru, AI self-order kiosk (Byte Coach, select outlets)</td>
+          <td><span class="pill y">KFC India app</span></td>
+          <td><span class="pill y">KFC Rewards Arcade (2024 upgrade) - gamified, point-based. 1.3M rewards redeemed in first 4 months.</span></td>
+          <td><span class="pill y">150 countries, 30,000+ stores globally</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Haldiram's</div><div class="ct">haldirams.com · $10B valuation · 4 PE investors · IPO planned</div></td>
+          <td>Namkeen, sweets, RTE meals, beverages, gifting (410+ SKUs)</td>
+          <td>Casual Dining, QSR, Kiosk, Retail counter</td>
+          <td><span class="pill n">No app - website ordering only</span></td>
+          <td><span class="pill p">Online loyalty only (Rs.20 = 1 pt). No in-store program.</span></td>
+          <td><span class="pill y">FMCG exports to 23 countries. Temasek + IHC + Alpha Wave ($1.5B, Mar 2025) + L Catterton (Dec 2025) - all targeting US, ME, Europe.</span></td>
+          <td><span class="pill y">410+ SKUs on Blinkit, Zepto, international retail. FMCG is the primary revenue driver.</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Bikanervala</div><div class="ct">bikanervala.com · Bikano FMCG Rs.1,800Cr FY24</div></td>
+          <td>Sweets, namkeen (Bikano, 410+ SKUs), chaat, North Indian meals, catering, gifting</td>
+          <td>Dine-in, Takeaway, Retail Counter, Catering. India + 8-9 countries. UK expansion via Montana Group (Mar 2025).</td>
+          <td><span class="pill y">Ordering app</span></td>
+          <td><span class="pill y">4-tier club: Silver, Gold, Platinum, Diamond. Reelo-integrated (Apr 2024).</span></td>
+          <td><span class="pill y">UAE, USA, Singapore, Canada, Qatar, UK, Bahrain, Nepal. UK expansion confirmed Mar 2025.</span></td>
+          <td><span class="pill y">Bikano FMCG (410+ SKUs). Lulu Hypermarkets + Reliance Smart.</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Jumboking</div><div class="ct">jumboking.co.in · 185+ stores, 5 cities</div></td>
+          <td>Veg burgers (desi), fries, wraps, thick shakes</td>
+          <td>Express Kiosk, Takeaway. 185+ stores across Mumbai, Delhi, Hyderabad, Bangalore, Pune. Dubai &amp; Singapore metro planned Q4 2025.</td>
+          <td><span class="pill y">JK app (Reelo-powered). Targeting 30% increase in online orders 2025.</span></td>
+          <td><span class="pill y">JK Burger Rewards (Reelo). Highest redemption rate in Indian QSR per company. 27% repeat uplift.</span></td>
+          <td><span class="pill p">UAE franchise page live. Dubai and Singapore metro planned Q4 2025 - not yet operating internationally.</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Burger Singh</div><div class="ct">burgersingh.com · Rs.120Cr FY25 · Rs.47.15Cr raised Jul 2025 · 175+ outlets</div></td>
+          <td>Desi fusion burgers (veg and non-veg), fries, momos, beverages</td>
+          <td>Dine-in, Takeaway, Express Kiosk. 175+ outlets, 75 cities. Target 1,000 outlets by 2026.</td>
+          <td><span class="pill n">No own app - aggregators only</span></td>
+          <td><span class="pill n">No loyalty program</span></td>
+          <td><span class="pill y">4 outlets in London confirmed. Expansion: UK, Dubai, Philippines, Indonesia, USA announced 2025.</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Chai Point</div><div class="ct">chaipoint.com · Rs.206Cr FY23 · Rs.1,430Cr valuation</div></td>
+          <td>Chai, coffee, snacks, packaged sachets, herbal teas, IoT-brewed corporate chai (myChai SHARK)</td>
+          <td>Dine-in Cafe + B2B vending. 180+ stores, 9 cities. 3,500+ workplace myChai hubs, 21 cities. ibis Hotels partnership (Aug 2024).</td>
+          <td><span class="pill y">Chai Point app (updated Jun 2025) - order-ahead, wallet, loyalty tracking</span></td>
+          <td><span class="pill y">Chai Point Rewards (Jun 2025) - points per order, redeemable in-store and online</span></td>
+          <td><span class="pill n">India only</span></td>
+          <td><span class="pill y">Packaged chai sachets, premixes, herbal teas in modern retail</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Rebel Foods / EatSure</div><div class="ct">eatsure.com · $1.4B valuation · IPO planned 2026 · QIA invested $25M (2025)</div></td>
+          <td>40+ brands: Behrouz Biryani, Faasos, Oven Story, Wendy's India, Smoor (acquired), others</td>
+          <td>Cloud Kitchen (450+ kitchens, 75 cities) + EatSure food courts offline (Pune live; 100 courts planned). EatSure Express food trucks.</td>
+          <td><span class="pill y">EatSure app - 80% of D2C orders are repeat. Multi-brand single cart.</span></td>
+          <td><span class="pill y">EatSure Elite + SurePoints. Rebel Operating System (ROS) AI personalisation across all 40+ brands.</span></td>
+          <td><span class="pill y">UAE, UK, Singapore, Malaysia, Thailand, Indonesia, Bangladesh, Hong Kong, Philippines (9 countries)</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">FreshMenu</div><div class="ct">freshmenu.com · Rs.150Cr FY24 · 72 cloud kitchens</div></td>
+          <td>Global cuisines, daily-changing menu, 300+ SKUs, corporate meal boxes</td>
+          <td>Cloud Kitchen only - 72 kitchens in Bengaluru, Delhi NCR, Mumbai, Kolkata</td>
+          <td><span class="pill y">FreshMenu app (iOS &amp; Android)</span></td>
+          <td><span class="pill y">FreshClub membership + FreshPass subscription</span></td>
+          <td><span class="pill n">India only</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">EatClub / Box8</div><div class="ct">eatclub.in · Rs.515Cr FY24 · $22M raised Jul 2025 (Tiger Global) · 400+ kitchens</div></td>
+          <td>16 brands: Box8, Mojo Pizza, Bhatti Chicken, NH1 Bowls, ZAZA Biryani, others</td>
+          <td>Cloud Kitchen - 400+ kitchens in Mumbai, Delhi NCR, Bangalore, Hyderabad, Pune, Chennai, Kolkata</td>
+          <td><span class="pill y">EatClub app - multi-brand single cart, competing with EatSure</span></td>
+          <td><span class="pill y">EatClub membership - ~30% off all orders</span></td>
+          <td><span class="pill n">India only</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Biryani by Kilo</div><div class="ct">biryanibykilo.com · Acquired by Devyani (81%, Rs.419Cr, Apr 2025) · FY25 Rs.310Cr</div></td>
+          <td>Premium biryani (handi), kebabs, curries, Goila Butter Chicken</td>
+          <td>Cloud Kitchen + 100+ stores, 40+ cities (post-acquisition). Delivery-first.</td>
+          <td><span class="pill y">BBK app - 45+ cities delivery</span></td>
+          <td><span class="pill y">BBK Points (Rs.1 = 1 pt, 10% off on redemption). Xeno for AI CRM. 11% dormant customer reactivation achieved.</span></td>
+          <td><span class="pill n">India only</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Theobroma</div><div class="ct">theobroma.in · Acquired by ChrysCapital Aug 2025 (Rs.2,410Cr, 85%) · 250+ stores</div></td>
+          <td>Cakes, pastries, brownies, croissants, sandwiches, beverages</td>
+          <td>Dine-in Cafe, Takeaway. 250+ COCO outlets, 45 cities. ChrysCapital building broader QSR platform (also acquired Belgian Waffle Co).</td>
+          <td><span class="pill y">Theobroma app</span></td>
+          <td><span class="pill y">Rewards Club (Brownie Points)</span></td>
+          <td><span class="pill n">India only</span></td>
+          <td><span class="pill y">Cakes and desserts on Blinkit, Zepto, Swiggy Instamart</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Subway India</div><div class="ct">subway.in · 900+ stores, 160+ cities (Feb 2025)</div></td>
+          <td>Customisable subs, wraps, salads, cookies. Paneer Tikka and Tandoori Chicken added for India.</td>
+          <td>Dine-in, Takeaway. 900+ stores, 160+ cities. 100 new stores in 2024 alone.</td>
+          <td><span class="pill y">Global Subway app available in India. Sub Club relaunched globally Dec 2025.</span></td>
+          <td><span class="pill y">Subway Rewards (MVP Rewards, India-accessible). Sub Club Dec 2025: buy 3, 4th free. AI personalisation rolling out globally.</span></td>
+          <td><span class="pill y">Global franchise - one of Subway's fastest-growing international markets</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">McDonald's India</div><div class="ct">mcdelivery.co.in · ~600 stores total · CPRL (N&amp;E) + Westlife (W&amp;S)</div></td>
+          <td>Burgers (McAloo Tikki, Maharaja Mac), fries, McCafe (~12% of sales), McFlurry, breakfast</td>
+          <td>Dine-in, Takeaway, Drive-thru, McCafe (~125 outlets, scaling to 200 end-2025), Self-order Kiosk</td>
+          <td><span class="pill y">McDelivery app - targeting 30% of delivery via own app by 2027</span></td>
+          <td><span class="pill y">MyMcDonald's Rewards + Collect Quest. Loyalty membership +45% in 2023 contributing $20B+ in global sales.</span></td>
+          <td><span class="pill y">41,000+ outlets worldwide</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Saravana Bhavan</div><div class="ct">saravanabhavan.com · 85+ locations, 28 countries</div></td>
+          <td>South Indian: idli, dosa, vada, thali, payasam, 370+ dishes</td>
+          <td>Casual Dining. 33 India + 92+ overseas. 2025 new openings: Glasgow, Paris, Wembley, Trafalgar Square, Barcelona.</td>
+          <td><span class="pill y">Own ordering app</span></td>
+          <td><span class="pill p">US Rewards Club confirmed. India loyalty not confirmed.</span></td>
+          <td><span class="pill y">28 countries - UAE (16), USA (11), Australia (8), UK (7), Canada (4), Saudi Arabia (4), Qatar (4) and more</span></td>
+          <td><span class="pill n">No confirmed packaged products</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Monginis</div><div class="ct">monginis.net · 1,000+ India outlets · 120+ Egypt outlets</div></td>
+          <td>Cakes (custom and packaged), pastries, chocolates, savouries, breads, diabetic line, festive products</td>
+          <td>Retail Bakery, Takeaway. 1,000+ franchise outlets, 10+ states. 38 production cities. 120+ Egypt outlets.</td>
+          <td><span class="pill y">Monginis app - in-store QR and online ordering</span></td>
+          <td><span class="pill p">Points program via app (5% cashback on wallet reload). Mechanics not fully transparent.</span></td>
+          <td><span class="pill y">Egypt (120+ stores, 15,000 retail distribution points). India + Egypt only.</span></td>
+          <td><span class="pill y">Packaged cakes on Blinkit, Zepto, Swiggy Instamart. 15,000 retail points in Egypt.</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Chinese Wok</div><div class="ct">chinesewok.in · Direct WM competitor · 240+ stores, 35+ cities</div></td>
+          <td>Indo-Chinese: noodles, rice, Manchurian, momos, soups, Kurkure Momo (FY25). Parent Lenexis also runs The Momo Co. and Big Bowl cloud kitchen.</td>
+          <td>Dine-in, Takeaway, Food Court. 240+ stores, 35+ cities. 60+ stores opened FY25. Target: 500 outlets by FY27.</td>
+          <td><span class="pill n">No own app - aggregators only. AR ordering widget in select stores.</span></td>
+          <td><span class="pill n">No loyalty program. Fully aggregator-dependent on customer data.</span></td>
+          <td><span class="pill n">India only</span></td>
+          <td><span class="pill n">No packaged products</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- HEATMAP -->
+<div id="heatmap" class="page">
+  <div class="ph"><div class="ph-meta">Wow! Momo vs 9 key peers · 6 capability dimensions</div></div>
+  <div class="hmw">
+    <div class="hmg">
+      <div class="hmc hdr">Company</div>
+      <div class="hmc hdr">Own App</div>
+      <div class="hmc hdr">Loyalty (Full)</div>
+      <div class="hmc hdr">International</div>
+      <div class="hmc hdr">FMCG</div>
+      <div class="hmc hdr">Cloud Kitchen</div>
+      <div class="hmc hdr">AI / CRM</div>
+      <div class="hmc wl">* Wow! Momo</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+      <div class="hmc rl">Chaayos</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc rl">Burger King India</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+      <div class="hmc rl">Domino's India</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc rl">KFC India</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc rl">Haldiram's</div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc rl">Bikanervala</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc rl">Rebel Foods</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc rl">Biryani by Kilo</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc rl">McDonald's India</div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hy">Y</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hn">N</span></div>
+      <div class="hmc"><span class="hp">P</span></div>
+    </div>
+    <div class="hml">
+      <span><strong style="color:#3A9A3A">Y</strong> = Present</span>
+      <span><strong style="color:#C4391A">N</strong> = Absent</span>
+      <span><strong style="color:#C4820A">P</strong> = Partial / In-progress</span>
+      <span style="color:#C4391A">* = Anchor</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- ACQUISITION TARGETS -->
+<div id="acqtax" class="page">
+  <div class="ph"><div class="ph-meta">3 targets · 2 gaps · 4 screening criteria</div></div>
+
+  <div class="acq-intro">
+    <div class="ai-block"><div class="ai-tag">Universe considered</div><div class="ai-val">20+</div><div class="ai-desc">QSR-adjacent tech, food logistics, loyalty SaaS, and international distribution - screened against 2 confirmed gaps.</div></div>
+    <div class="ai-block"><div class="ai-tag">Filters applied</div><div class="ai-val">4 criteria</div><div class="ai-desc">Addresses a confirmed gap. Unlisted, not IPO-bound. Realistic acquisition size pre-IPO. Integration is tech or ops - not both simultaneously.</div></div>
+    <div class="ai-block"><div class="ai-tag">Final shortlist</div><div class="ai-val">3 targets</div><div class="ai-desc">Gap 1: 2 acquisitions (Reelo + Xeno) - complementary, not redundant. Gap 2: 1 acquisition (Swadhika) - distribution layer already in motion via Source International FZCO.</div></div>
+  </div>
+
+  <div class="acq-criteria">
+    <div class="crit-card"><div class="crit-n">01</div><div class="crit-head">Addresses a confirmed gap</div><div class="crit-body">Must directly close Gap 1 (Loyalty/CRM) or Gap 2 (International). No tangential adjacencies.</div></div>
+    <div class="crit-card"><div class="crit-n">02</div><div class="crit-head">Unlisted, not IPO-bound</div><div class="crit-body">Wow! heads to IPO in FY28-29. Acquiring an IPO-bound company creates governance conflict and valuation complexity.</div></div>
+    <div class="crit-card"><div class="crit-n">03</div><div class="crit-head">Realistic acquisition size</div><div class="crit-body">Sub-Rs.100Cr preferred; sub-Rs.50Cr ideal. Very large targets flagged as partnership candidates instead.</div></div>
+    <div class="crit-card"><div class="crit-n">04</div><div class="crit-head">Integration complexity</div><div class="crit-body">Solves a tech problem or an ops problem - not both. Parallel integration post-acquisition is high risk pre-IPO.</div></div>
+  </div>
+
+  <div class="acq-gap">
+    <div class="gap-label">
+      <span class="gap-pill g1">Gap 1 - Full Loyalty + AI CRM Stack</span>
+      <div><div class="gap-title">2 acquisitions · complementary, not competing</div><div class="gap-meta">Reelo closes the mechanics gap. Xeno closes the intelligence gap. Together they solve what 11 of 19 peers already have.</div></div>
+    </div>
+    <div class="acq-grid">
+      <div class="at-card chosen">
+        <div class="at-verdict">Chosen</div>
+        <div class="at-head"><div class="at-name">Reelo</div><div class="at-sub">QSR loyalty and marketing platform · India-built · status verified Jul 2025</div></div>
+        <div class="at-stats">
+          <div><div class="at-sv">17,000+</div><div class="at-sl">Businesses onboarded</div></div>
+          <div><div class="at-sv">Rs.3.73Cr</div><div class="at-sl">Revenue FY24</div></div>
+          <div><div class="at-sv">Nil</div><div class="at-sl">External funding</div></div>
+          <div><div class="at-sv">Rs.58.3Cr</div><div class="at-sl">Valuation (Dec 2023)</div></div>
+          <div><div class="at-sv">Unlisted</div><div class="at-sl">Status</div></div>
+        </div>
+        <div class="at-body">
+          <div class="at-row"><div class="at-lbl">What it does</div><div class="at-val">Loyalty programs, WhatsApp marketing, membership, and customer segmentation - POS-integrated, no new hardware. Live in 24-48 hours.</div></div>
+          <div class="at-row"><div class="at-lbl">QSR clients</div><div class="at-val">Jumboking (27% repeat uplift), Bikanervala (4-tier loyalty club), Punjab Grill, Jamie's Italian India.</div></div>
+          <div class="at-row"><div class="at-lbl">Why it fits</div><div class="at-val">Petpooja POS integration already live. Wow! uses Petpooja-compatible POS - Reelo plugs in within a single dev sprint. Covers in-store, WhatsApp, email, SMS in one platform.</div></div>
+          <div class="at-row"><div class="at-lbl">IPO angle</div><div class="at-val">Customer LTV, cohort retention, repeat frequency - all become data room assets once owned across all channels.</div></div>
+        </div>
+        <div class="at-why"><div class="at-why-tag">Why Reelo over alternatives</div><div class="at-why-text">QSR-proven. Rs.58.3Cr valuation - most realistic pre-IPO acquisition here. POS integration already built. Fastest path from partial loyalty (WhatsApp + app) to fully integrated loyalty (in-store + app + WhatsApp). Still independent and acquirable Mar 2026.</div></div>
+      </div>
+
+      <div class="at-card chosen">
+        <div class="at-verdict">Chosen</div>
+        <div class="at-head"><div class="at-name">Xeno</div><div class="at-sub">AI-powered CRM and marketing automation · restaurant and retail vertical</div></div>
+        <div class="at-stats">
+          <div><div class="at-sv">50+</div><div class="at-sl">Brand clients</div></div>
+          <div><div class="at-sv">Rs.14.7Cr</div><div class="at-sl">Revenue FY25</div></div>
+          <div><div class="at-sv">$1.62M</div><div class="at-sl">Funding raised</div></div>
+          <div><div class="at-sv">Not disclosed</div><div class="at-sl">Valuation</div></div>
+          <div><div class="at-sv">Unlisted</div><div class="at-sl">Status</div></div>
+        </div>
+        <div class="at-body">
+          <div class="at-row"><div class="at-lbl">What it does</div><div class="at-val">AI reads each customer's purchase history. Sends personalised 1-to-1 campaigns across SMS, email, WhatsApp, Facebook, Instagram at scale.</div></div>
+          <div class="at-row"><div class="at-lbl">QSR clients</div><div class="at-val">Taco Bell India (88X ROI), Nando's India (171X ROI), Biryani by Kilo (11% dormant reactivation), Barbeque Nation.</div></div>
+          <div class="at-row"><div class="at-lbl">Reelo vs Xeno</div><div class="at-val">Reelo runs loyalty mechanics (points, tiers). Xeno runs the intelligence layer (segmentation, AI campaigns). Complementary - they solve different halves.</div></div>
+          <div class="at-row"><div class="at-lbl">Investor signal</div><div class="at-val">Backed by Vinyl Capital (early Klaviyo), CRED's Kunal Shah, Mamaearth's Varun Alagh, Curefoods' Ankit Nagori.</div></div>
+        </div>
+        <div class="at-why"><div class="at-why-tag">Why Xeno alongside Reelo</div><div class="at-why-text">Reelo closes the loyalty gap fast. Xeno closes it intelligently. Together: the complete customer data stack that 11 of 19 peers already have - pre-IPO, at combined sub-Rs.100Cr cost.</div></div>
+      </div>
+
+      <div class="at-card dropped">
+        <div class="at-verdict">Not chosen</div>
+        <div class="at-head"><div class="at-name">Capillary Technologies</div><div class="at-sub">Enterprise loyalty platform · listed NSE/BSE · hard disqualifier</div></div>
+        <div class="at-stats">
+          <div><div class="at-sv">1B+</div><div class="at-sl">Customers touched</div></div>
+          <div><div class="at-sv">Not disclosed</div><div class="at-sl">Revenue</div></div>
+          <div><div class="at-sv">$140M</div><div class="at-sl">Funding raised</div></div>
+          <div><div class="at-sv">Listed - market cap available</div><div class="at-sl">Valuation</div></div>
+          <div><div class="at-sv">Listed NSE/BSE</div><div class="at-sl">Status</div></div>
+        </div>
+        <div class="at-body">
+          <div class="at-row"><div class="at-lbl">Why dropped</div><div class="at-val">Listed on NSE/BSE. Acquiring a public company pre-IPO triggers open offer requirements, SEBI approvals, and governance complexity Wow! cannot absorb right now.</div></div>
+          <div class="at-row"><div class="at-lbl">Alternative</div><div class="at-val">Capillary is a licensing option - Domino's India runs on it. But licensing doesn't create owned customer data assets. Reelo + Xeno cover the same ground at a fraction of the cost.</div></div>
+        </div>
+        <div class="at-why"><div class="at-why-tag">Why dropped</div><div class="at-why-text">Listed company. Criterion 2 hard disqualifier. Status unchanged Mar 2026.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acq-sep"><div class="sep-line"></div><div class="sep-label">Gap 2 - International Presence</div><div class="sep-line"></div></div>
+
+  <div class="acq-gap">
+    <div class="gap-label">
+      <span class="gap-pill g2">Gap 2 - International Presence</span>
+      <div><div class="gap-title">1 acquisition · distribution layer already in motion</div><div class="gap-meta">Source International FZCO (June 2025) handles MENA distribution. Swadhika closes the certification and cold chain gap FZCO alone cannot solve. One target, deliberately - not an oversight.</div></div>
+    </div>
+    <div class="acq-grid-2">
+      <div class="at-card chosen" style="background:#080E0F;border-top:2px solid #3A7A8A">
+        <div class="at-verdict" style="background:#3A7A8A;color:#fff">Chosen</div>
+        <div class="at-head"><div class="at-name">Swadhika Foods</div><div class="at-sub">IQF frozen food exporter · 26 countries · bootstrapped</div></div>
+        <div class="at-stats">
+          <div><div class="at-sv">26 countries</div><div class="at-sl">Export reach</div></div>
+          <div><div class="at-sv">Rs.19.6Cr</div><div class="at-sl">Revenue FY23</div></div>
+          <div><div class="at-sv">Nil</div><div class="at-sl">External funding</div></div>
+          <div><div class="at-sv">sub-Rs.50Cr</div><div class="at-sl">Valuation (est.)</div></div>
+          <div><div class="at-sv">Unlisted</div><div class="at-sl">Status</div></div>
+        </div>
+        <div class="at-body">
+          <div class="at-row"><div class="at-lbl">What it does</div><div class="at-val">Exports IQF frozen Indian food to supermarkets and distributors in UAE, UK, USA, Singapore, Australia, and 20+ countries.</div></div>
+          <div class="at-row"><div class="at-lbl">Certifications</div><div class="at-val">APEDA, USFDA, FSSAI, ISO, BRC, HACCP - all international retail approvals needed. Obtaining these from scratch: 12-18+ months minimum.</div></div>
+          <div class="at-row"><div class="at-lbl">The momo angle</div><div class="at-val">Wow!'s frozen momos already produced and packaged in India. Re-certified via Swadhika's approvals - Tesco (UK), Lulu Hypermarket (UAE), Cold Storage (Singapore) - faster than building from scratch.</div></div>
+          <div class="at-row"><div class="at-lbl">Urgency</div><div class="at-val">Haldiram's has $1.5B PE capital for international. Burger Singh - less funded - has 4 UK outlets already. Wow! needs MENA retail shelf in 12-18 months. Swadhika is the fastest available infrastructure.</div></div>
+        </div>
+        <div class="at-why" style="background:#060E10"><div class="at-why-tag" style="color:#3A7A8A">Why Swadhika - and why now</div><div class="at-why-text">All certifications held. Active export relationships in every target MENA market. Bootstrapped, unlisted, sub-Rs.50Cr. The window is closing - Burger Singh, Biryani by Kilo (via Devyani) and Haldiram's have all moved internationally in the last 12 months. Building equivalent cold chain + certification from scratch would take 2+ years Wow! no longer has before its IPO international narrative needs to be credible.</div></div>
+      </div>
+
+      <div class="at-card dropped">
+        <div class="at-verdict">Not chosen</div>
+        <div class="at-head"><div class="at-name">Foodlink F&amp;B Holdings</div><div class="at-sub">Luxury catering, restaurants, cloud kitchens · India + Dubai · IPO-bound</div></div>
+        <div class="at-stats">
+          <div><div class="at-sv">Rs.384Cr FY24</div><div class="at-sl">Revenue (scale proxy)</div></div>
+          <div><div class="at-sv">$29M</div><div class="at-sl">Funding raised</div></div>
+          <div><div class="at-sv">Not disclosed</div><div class="at-sl">Valuation</div></div>
+          <div><div class="at-sv">IPO-bound</div><div class="at-sl">Status</div></div>
+        </div>
+        <div class="at-body">
+          <div class="at-row"><div class="at-lbl">Why dropped</div><div class="at-val">IPO-bound - equity fundraising plans outlined in CARE Ratings filing. A company preparing its own IPO is not a viable acquisition target for a pre-IPO acquirer. Open offer risks, valuation mismatches, SEBI complexity - all prohibitive at Wow!'s current stage.</div></div>
+        </div>
+        <div class="at-why"><div class="at-why-tag">Why dropped</div><div class="at-why-text">IPO-bound. Criterion 2 hard disqualifier. Status confirmed Mar 2026.</div></div>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+</main>
+</div>
+<script>
+function tog(h){h.parentElement.classList.toggle('open')}
+function show(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
